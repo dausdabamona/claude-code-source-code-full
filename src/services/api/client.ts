@@ -85,6 +85,19 @@ function createStderrLogger(): ClientOptions['logger'] {
   }
 }
 
+/**
+ * Check if the current provider is Ollama.
+ * When using Ollama, the application should use the OllamaProvider directly
+ * instead of the Anthropic SDK client.
+ */
+export function isOllamaProvider(): boolean {
+  return (
+    process.env.CLAUDE_CODE_USE_OLLAMA === '1' ||
+    process.env.CLAUDE_CODE_USE_OLLAMA === 'true' ||
+    process.env.CLAUDE_CODE_PROVIDER === 'ollama'
+  )
+}
+
 export async function getAnthropicClient({
   apiKey,
   maxRetries,

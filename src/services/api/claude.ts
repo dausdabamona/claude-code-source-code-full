@@ -24,6 +24,10 @@ import {
   getAPIProvider,
   isFirstPartyAnthropicBaseUrl,
 } from 'src/utils/model/providers.js'
+// Ollama provider support: when CLAUDE_CODE_USE_OLLAMA=1, queries are routed
+// through the Ollama bridge instead of the Anthropic SDK.
+// See: src/services/api/providers/ollamaBridge.ts
+import { isOllamaProvider } from './client.js'
 import {
   getAttributionHeader,
   getCLISyspromptPrefix,
