@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f4f8; color: #1a202c; min-height: 100vh; }
+
+    .header { background: linear-gradient(135deg, #1e3a5f, #2563eb); color: white; padding: 16px 20px; position: sticky; top: 0; z-index: 10; }
+    .header h1 { font-size: 18px; font-weight: 700; }
+    .header p { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; }
+    .btn-link-absen { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; text-decoration: none; }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+
+    .tab-nav { display: flex; background: white; border-radius: 10px; padding: 4px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow-x: auto; }
+    .tab-btn { flex: 1; padding: 10px 8px; border: none; background: transparent; font-size: 13px; font-weight: 500; color: #64748b; cursor: pointer; border-radius: 8px; transition: all 0.2s; white-space: nowrap; min-width: 80px; }
+    .tab-btn.active { background: #2563eb; color: white; }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .card-title { font-size: 14px; font-weight: 600; color: #64748b; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: white; border-radius: 10px; padding: 16px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .stat-number { font-size: 32px; font-weight: 700; }
+    .stat-label { font-size: 12px; color: #64748b; margin-top: 4px; }
+    .stat-green .stat-number { color: #16a34a; }
+    .stat-yellow .stat-number { color: #ca8a04; }
+    .stat-red .stat-number { color: #dc2626; }
+    .stat-blue .stat-number { color: #2563eb; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th { background: #4472C4; color: white; padding: 10px 8px; text-align: left; font-weight: 600; white-space: nowrap; }
+    tbody td { padding: 10px 8px; border-bottom: 1px solid #e5e7eb; }
+    tbody tr:nth-child(even) { background: #f9fafb; }
+    tbody tr:hover { background: #eff6ff; }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .badge-hadir { background: #dcfce7; color: #166534; }
+    .badge-terlambat { background: #fef9c3; color: #854d0e; }
+    .badge-izin { background: #dbeafe; color: #1e40af; }
+    .badge-sakit { background: #fce7f3; color: #9d174d; }
+    .badge-cuti { background: #e0e7ff; color: #3730a3; }
+    .badge-alfa { background: #fecaca; color: #991b1b; }
+    .badge-menunggu { background: #fef9c3; color: #854d0e; }
+    .badge-disetujui { background: #dcfce7; color: #166534; }
+    .badge-ditolak { background: #fecaca; color: #991b1b; }
+
+    .form-row { display: flex; gap: 12px; margin-bottom: 12px; align-items: flex-end; flex-wrap: wrap; }
+    .form-group { flex: 1; min-width: 120px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; color: #374151; }
+    .form-group select, .form-group input { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; background: white; }
+    .form-group textarea { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; min-height: 60px; resize: vertical; }
+
+    .btn { padding: 8px 16px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; min-height: 38px; }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-success { background: #16a34a; color: white; }
+    .btn-success:hover { background: #15803d; }
+    .btn-danger { background: #dc2626; color: white; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-outline { background: white; color: #2563eb; border: 1px solid #2563eb; }
+    .btn-outline:hover { background: #eff6ff; }
+    .btn-sm { padding: 4px 10px; font-size: 11px; min-height: 28px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .action-btns { display: flex; gap: 4px; }
+
+    .loading { text-align: center; padding: 40px; color: #64748b; }
+    .spinner { display: inline-block; width: 32px; height: 32px; border: 3px solid #e5e7eb; border-top-color: #2563eb; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .report-preview { border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-top: 12px; max-height: 500px; overflow-y: auto; background: #fafbfc; }
+
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 12px 24px; border-radius: 8px; color: white; font-size: 14px; font-weight: 500; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; max-width: 90%; text-align: center; }
+    .toast.show { opacity: 1; }
+    .toast-success { background: #16a34a; }
+    .toast-error { background: #dc2626; }
+    .toast-info { background: #2563eb; }
+
+    .keluaran-card { border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
+    .keluaran-header { background: #f0f4f8; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .keluaran-header strong { font-size: 14px; }
+    .keluaran-body { padding: 10px 14px; }
+    .keluaran-body ol { padding-left: 20px; font-size: 13px; }
+    .keluaran-body li { margin-bottom: 4px; color: #374151; }
+    .keluaran-badge { font-size: 11px; padding: 2px 8px; border-radius: 12px; font-weight: 600; }
+
+    .jurnal-card { background: white; border: 1px solid #e5e7eb; border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+    .jurnal-card-header { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; }
+    .jurnal-card-name { font-weight: 600; font-size: 14px; }
+    .jurnal-card-meta { font-size: 11px; color: #6b7280; }
+    .jurnal-card-body { padding: 12px 16px; }
+    .jurnal-card-kategori { font-size: 12px; color: #2563eb; font-weight: 500; margin-bottom: 4px; }
+    .jurnal-card-kegiatan { font-size: 14px; font-weight: 600; color: #1e3a5f; margin-bottom: 4px; }
+    .jurnal-card-desc { font-size: 13px; color: #374151; margin-bottom: 8px; }
+    .jurnal-card-attach { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .jurnal-thumb { width: 80px; height: 80px; object-fit: cover; border-radius: 6px; border: 1px solid #e5e7eb; cursor: pointer; }
+    .jurnal-file-link { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #f0f4f8; border-radius: 6px; font-size: 12px; color: #2563eb; text-decoration: none; }
+    .jurnal-geo-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; }
+    .geo-valid { background: #dcfce7; color: #166534; }
+    .geo-invalid { background: #fecaca; color: #991b1b; }
+    .jurnal-card-actions { display: flex; gap: 6px; padding: 10px 16px; background: #f8fafc; border-top: 1px solid #f1f5f9; align-items: center; flex-wrap: wrap; }
+    .jurnal-card-actions input { flex: 1; min-width: 120px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12px; }
+    .badge-verif { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+    .badge-belum { background: #fef9c3; color: #854d0e; }
+    .badge-terverifikasi { background: #dcfce7; color: #166534; }
+    .badge-revisi { background: #fed7aa; color: #9a3412; }
+    .badge-ditolak-j { background: #fecaca; color: #991b1b; }
+
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-row { flex-direction: column; }
+      .form-group { min-width: 100%; }
+      .tab-btn { font-size: 11px; padding: 8px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-row">
+      <div>
+        <h1>Dashboard Admin — Absen PJLP</h1>
+        <p>Politeknik Kelautan dan Perikanan Sorong</p>
+      </div>
+      <a class="btn-link-absen" onclick="window.open(getAbsenUrl(),'_blank')">Halaman Absen</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('dashboard')">Dashboard</button>
+      <button class="tab-btn" onclick="switchTab('absensi')">Absensi</button>
+      <button class="tab-btn" onclick="switchTab('izin')">Izin/Cuti</button>
+      <button class="tab-btn" onclick="switchTab('rekap')">Rekap</button>
+      <button class="tab-btn" onclick="switchTab('laporan')">Laporan</button>
+      <button class="tab-btn" onclick="switchTab('keluaran')">Keluaran</button>
+      <button class="tab-btn" onclick="switchTab('jurnal')">Jurnal</button>
+    </div>
+
+    <div id="tab-dashboard" class="tab-content active">
+      <div id="dashboard-date" style="font-size:14px;color:#64748b;margin-bottom:12px;"></div>
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card stat-green"><div class="spinner"></div><div class="stat-label">Memuat...</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Absensi Hari Ini</div>
+        <div class="table-wrap" id="dashboard-table">
+          <div class="loading"><div class="spinner"></div><p>Memuat data...</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-absensi" class="tab-content">
+      <div class="card">
+        <div class="card-title">Data Absensi</div>
+        <div class="form-row">
+          <div class="form-group"><label>Bulan</label><select id="absen-bulan"></select></div>
+          <div class="form-group"><label>Tahun</label><select id="absen-tahun"><option value="2026">2026</option></select></div>
+          <div class="form-group" style="flex:0;"><label>&nbsp;</label><button class="btn btn-primary" onclick="loadAbsensi()">Tampilkan</button></div>
+        </div>
+        <div class="table-wrap" id="absensi-table"><p style="color:#64748b;text-align:center;padding:20px;">Pilih bulan dan klik Tampilkan</p></div>
+      </div>
+    </div>
+
+    <div id="tab-izin" class="tab-content">
+      <div class="card">
+        <div class="card-title">Pengajuan Izin / Sakit / Cuti</div>
+        <div id="izin-filter" style="margin-bottom:12px;">
+          <button class="btn btn-sm btn-outline" onclick="filterIzin('semua')" style="margin-right:4px;">Semua</button>
+          <button class="btn btn-sm btn-outline" onclick="filterIzin('Menunggu')" style="margin-right:4px;">Menunggu</button>
+          <button class="btn btn-sm btn-outline" onclick="filterIzin('Disetujui')" style="margin-right:4px;">Disetujui</button>
+          <button class="btn btn-sm btn-outline" onclick="filterIzin('Ditolak')">Ditolak</button>
+        </div>
+        <div class="table-wrap" id="izin-table"><div class="loading"><div class="spinner"></div><p>Memuat data...</p></div></div>
+      </div>
+    </div>
+
+    <div id="tab-rekap" class="tab-content">
+      <div class="card">
+        <div class="card-title">Rekap Bulanan</div>
+        <div class="form-row">
+          <div class="form-group"><label>Bulan</label><select id="rekap-bulan"></select></div>
+          <div class="form-group"><label>Tahun</label><select id="rekap-tahun"><option value="2026">2026</option></select></div>
+          <div class="form-group" style="flex:0;"><label>&nbsp;</label><button class="btn btn-primary" onclick="loadRekap()">Tampilkan</button></div>
+          <div class="form-group" style="flex:0;"><label>&nbsp;</label><button class="btn btn-success" onclick="generateRekap()">Generate Rekap</button></div>
+        </div>
+        <div class="table-wrap" id="rekap-table"><p style="color:#64748b;text-align:center;padding:20px;">Pilih bulan dan klik Tampilkan</p></div>
+      </div>
+    </div>
+
+    <div id="tab-laporan" class="tab-content">
+      <div class="card">
+        <div class="card-title">Laporan Otomatis</div>
+        <p style="font-size:13px;color:#64748b;margin-bottom:16px;">Generate dan kirim laporan ke email PPK.</p>
+        <div class="form-row">
+          <div class="form-group"><label>Jenis Laporan</label><select id="laporan-jenis"><option value="harian">Harian (Hari Ini)</option><option value="mingguan">Mingguan (Minggu Ini)</option><option value="bulanan">Bulanan (Bulan Ini)</option><option value="tahunan">Tahunan (2026)</option></select></div>
+          <div class="form-group" style="flex:0;"><label>&nbsp;</label><button class="btn btn-primary" id="btn-generate-laporan" onclick="generateLaporan()">Generate &amp; Preview</button></div>
+          <div class="form-group" style="flex:0;"><label>&nbsp;</label><button class="btn btn-success" id="btn-kirim-laporan" onclick="kirimLaporan()" disabled>Kirim ke Email</button></div>
+        </div>
+        <div id="laporan-preview"></div>
+      </div>
+      <div class="card"><div class="card-title">Riwayat Laporan Terkirim</div><div class="table-wrap" id="laporan-history"><div class="loading"><div class="spinner"></div><p>Memuat riwayat...</p></div></div></div>
+    </div>
+
+    <div id="tab-keluaran" class="tab-content">
+      <div class="card">
+        <div class="card-title">Daftar Keluaran / Output Pekerjaan PJLP</div>
+        <p style="font-size:13px;color:#64748b;margin-bottom:16px;">Poin-poin pekerjaan yang harus dipenuhi setiap bulan oleh masing-masing PJLP sesuai SPK.</p>
+        <div id="keluaran-list"><div class="loading"><div class="spinner"></div><p>Memuat data...</p></div></div>
+      </div>
+    </div>
+
+    <div id="tab-jurnal" class="tab-content">
+      <div class="stats-grid" id="jurnal-stats">
+        <div class="stat-card stat-blue"><div class="stat-number" id="jrnTotalHariIni">-</div><div class="stat-label">Jurnal Hari Ini</div></div>
+        <div class="stat-card stat-yellow"><div class="stat-number" id="jrnBelumVerifikasi">-</div><div class="stat-label">Belum Diverifikasi</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Jurnal Harian PJLP</div>
+        <div class="form-row">
+          <div class="form-group"><label>Tanggal</label><input type="date" id="jurnal-tanggal"></div>
+          <div class="form-group"><label>Filter PJLP</label><select id="jurnal-filter-pjlp"><option value="">Semua</option></select></div>
+          <div class="form-group" style="flex:0;"><label>&nbsp;</label><button class="btn btn-primary" onclick="loadJurnalAdmin()">Tampilkan</button></div>
+        </div>
+        <div id="jurnal-admin-list"><div class="loading"><div class="spinner"></div><p>Memuat jurnal...</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ==================== ESCAPE HTML — cegah XSS ====================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      var s = String(str);
+      var div = document.createElement('div');
+      div.textContent = s;
+      return div.innerHTML;
+    }
+
+    function sanitizeUrl(url) {
+      if (!url) return '';
+      var s = String(url).trim();
+      if (s.indexOf('http://') === 0 || s.indexOf('https://') === 0) return s;
+      return '';
+    }
+
+    // ==================== STATE ====================
+    let currentIzinFilter = 'semua';
+    let izinDataCache = [];
+    let lastLaporanHtml = '';
+
+    // ==================== INIT ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      populateBulanSelectors();
+      loadDashboard();
+      loadIzin();
+      loadLaporanHistory();
+      loadKeluaran();
+      initJurnalTab();
+    });
+
+    function populateBulanSelectors() {
+      const bulanNama = ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const now = new Date();
+      const currentMonth = now.getMonth() + 1;
+
+      ['absen-bulan','rekap-bulan'].forEach(id => {
+        const sel = document.getElementById(id);
+        for (let i = 1; i <= 12; i++) {
+          const opt = document.createElement('option');
+          opt.value = i;
+          opt.textContent = bulanNama[i];
+          if (i === currentMonth) opt.selected = true;
+          sel.appendChild(opt);
+        }
+      });
+    }
+
+    // ==================== TAB SWITCHING ====================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    // ==================== DASHBOARD ====================
+    function loadDashboard() {
+      google.script.run
+        .withSuccessHandler(res => renderDashboard(res.data))
+        .withFailureHandler(err => showToast('Gagal memuat dashboard: ' + err.message, 'error'))
+        .getDashboardData();
+    }
+
+    function renderDashboard(data) {
+      document.getElementById('dashboard-date').textContent = escapeHtml(data.tanggal);
+
+      document.getElementById('stats-grid').innerHTML = `
+        <div class="stat-card stat-green"><div class="stat-number">${escapeHtml(data.hadirHariIni)}</div><div class="stat-label">Hadir Hari Ini</div></div>
+        <div class="stat-card stat-yellow"><div class="stat-number">${escapeHtml(data.terlambatHariIni)}</div><div class="stat-label">Terlambat</div></div>
+        <div class="stat-card stat-red"><div class="stat-number">${escapeHtml(data.belumAbsen)}</div><div class="stat-label">Belum Absen</div></div>
+        <div class="stat-card stat-blue"><div class="stat-number">${escapeHtml(data.izinMenunggu)}</div><div class="stat-label">Izin Menunggu</div></div>
+      `;
+
+      let tableHtml = '';
+      if (!data.absenHariIni || data.absenHariIni.length === 0) {
+        tableHtml = '<p style="color:#64748b;text-align:center;padding:20px;">Belum ada yang absen hari ini.</p>';
+      } else {
+        tableHtml = `<table><thead><tr><th>Nama</th><th>Jabatan</th><th>Masuk</th><th>Pulang</th><th>Status</th></tr></thead><tbody>`;
+        data.absenHariIni.forEach(a => {
+          const badgeClass = a.status === 'Hadir' ? 'badge-hadir' : a.status === 'Terlambat' ? 'badge-terlambat' : 'badge-izin';
+          tableHtml += `<tr><td>${escapeHtml(a.nama)}</td><td>${escapeHtml(a.jabatan)}</td><td>${escapeHtml(a.jamMasuk)}</td><td>${escapeHtml(a.jamPulang)}</td><td><span class="badge ${badgeClass}">${escapeHtml(a.status)}</span></td></tr>`;
+        });
+        tableHtml += '</tbody></table>';
+      }
+      document.getElementById('dashboard-table').innerHTML = tableHtml;
+    }
+
+    // ==================== ABSENSI ====================
+    function loadAbsensi() {
+      const bulan = document.getElementById('absen-bulan').value;
+      const tahun = document.getElementById('absen-tahun').value;
+      document.getElementById('absensi-table').innerHTML = '<div class="loading"><div class="spinner"></div><p>Memuat...</p></div>';
+
+      google.script.run
+        .withSuccessHandler(res => renderAbsensi(res.data))
+        .withFailureHandler(() => {
+          document.getElementById('absensi-table').innerHTML = '<p style="color:#dc2626;text-align:center;">Gagal memuat data.</p>';
+        })
+        .getDataAbsen(parseInt(bulan), parseInt(tahun));
+    }
+
+    function renderAbsensi(data) {
+      if (!data || data.length === 0) {
+        document.getElementById('absensi-table').innerHTML = '<p style="color:#64748b;text-align:center;padding:20px;">Tidak ada data absensi.</p>';
+        return;
+      }
+
+      let html = `<table><thead><tr><th>Tanggal</th><th>Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Jam Kerja</th><th>Ket.</th></tr></thead><tbody>`;
+      data.forEach(d => {
+        const cls = d.status === 'Hadir' ? 'badge-hadir' : d.status === 'Terlambat' ? 'badge-terlambat' :
+                    d.status === 'Izin' ? 'badge-izin' : d.status === 'Sakit' ? 'badge-sakit' :
+                    d.status === 'Cuti' ? 'badge-cuti' : 'badge-alfa';
+        html += `<tr><td>${escapeHtml(d.tanggal)}</td><td>${escapeHtml(d.nama)}</td><td>${escapeHtml(d.jamMasuk)}</td><td>${escapeHtml(d.jamPulang)}</td><td><span class="badge ${cls}">${escapeHtml(d.status)}</span></td><td>${escapeHtml(d.jamKerja)}</td><td>${escapeHtml(d.keterangan)}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('absensi-table').innerHTML = html;
+    }
+
+    // ==================== IZIN / CUTI ====================
+    function loadIzin() {
+      google.script.run
+        .withSuccessHandler(res => {
+          izinDataCache = res.data || [];
+          renderIzin(izinDataCache);
+        })
+        .withFailureHandler(() => {
+          document.getElementById('izin-table').innerHTML = '<p style="color:#dc2626;">Gagal memuat data.</p>';
+        })
+        .getDataIzin();
+    }
+
+    function filterIzin(status) {
+      currentIzinFilter = status;
+      if (status === 'semua') {
+        renderIzin(izinDataCache);
+      } else {
+        renderIzin(izinDataCache.filter(d => d.statusApproval === status));
+      }
+    }
+
+    function renderIzin(data) {
+      if (!data || data.length === 0) {
+        document.getElementById('izin-table').innerHTML = '<p style="color:#64748b;text-align:center;padding:20px;">Tidak ada pengajuan.</p>';
+        return;
+      }
+
+      let html = `<table><thead><tr><th>Tgl Ajuan</th><th>Nama</th><th>Jenis</th><th>Mulai</th><th>Selesai</th><th>Hari</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr></thead><tbody>`;
+      data.forEach(d => {
+        const statusCls = d.statusApproval === 'Menunggu' ? 'badge-menunggu' :
+                          d.statusApproval === 'Disetujui' ? 'badge-disetujui' : 'badge-ditolak';
+
+        let aksiHtml = '-';
+        if (d.statusApproval === 'Menunggu') {
+          aksiHtml = `<div class="action-btns"><button class="btn btn-sm btn-success" onclick="approveIzin(${d.rowIndex},'Disetujui')">Setuju</button><button class="btn btn-sm btn-danger" onclick="approveIzin(${d.rowIndex},'Ditolak')">Tolak</button></div>`;
+        }
+
+        html += `<tr><td style="white-space:nowrap;">${escapeHtml(d.tanggalPengajuan)}</td><td>${escapeHtml(d.nama)}</td><td><span class="badge badge-${escapeHtml(d.jenis).toLowerCase()}">${escapeHtml(d.jenis)}</span></td><td style="white-space:nowrap;">${escapeHtml(d.tanggalMulai)}</td><td style="white-space:nowrap;">${escapeHtml(d.tanggalSelesai)}</td><td style="text-align:center;">${escapeHtml(d.jumlahHari)}</td><td>${escapeHtml(d.alasan)}</td><td><span class="badge ${statusCls}">${escapeHtml(d.statusApproval)}</span></td><td>${aksiHtml}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('izin-table').innerHTML = html;
+    }
+
+    function approveIzin(rowIndex, status) {
+      const catatan = status === 'Ditolak' ? prompt('Catatan penolakan (opsional):') || '' : '';
+
+      google.script.run
+        .withSuccessHandler(result => {
+          showToast(result.message, 'success');
+          loadIzin();
+          loadDashboard();
+        })
+        .withFailureHandler(err => showToast('Gagal: ' + err.message, 'error'))
+        .approveIzin(rowIndex, status, catatan);
+    }
+
+    // ==================== REKAP ====================
+    function loadRekap() {
+      const bulan = document.getElementById('rekap-bulan').value;
+      const tahun = document.getElementById('rekap-tahun').value;
+      document.getElementById('rekap-table').innerHTML = '<div class="loading"><div class="spinner"></div><p>Memuat...</p></div>';
+
+      google.script.run
+        .withSuccessHandler(res => renderRekap(res.data))
+        .withFailureHandler(() => {
+          document.getElementById('rekap-table').innerHTML = '<p style="color:#dc2626;">Gagal memuat data.</p>';
+        })
+        .getRekapBulanan(parseInt(bulan), parseInt(tahun));
+    }
+
+    function renderRekap(data) {
+      if (!data || data.length === 0) {
+        document.getElementById('rekap-table').innerHTML = '<p style="color:#64748b;text-align:center;padding:20px;">Belum ada data rekap. Klik "Generate Rekap" terlebih dahulu.</p>';
+        return;
+      }
+
+      let html = `<table><thead><tr><th>Nama</th><th>Jabatan</th><th>Hadir</th><th>Telat</th><th>Izin</th><th>Sakit</th><th>Cuti</th><th>Alfa</th><th>Hari Kerja</th><th>%</th></tr></thead><tbody>`;
+      data.forEach(d => {
+        html += `<tr><td>${escapeHtml(d.nama)}</td><td>${escapeHtml(d.jabatan)}</td><td style="text-align:center;">${escapeHtml(d.hadir)}</td><td style="text-align:center;color:${d.terlambat > 0 ? '#854d0e' : 'inherit'};">${escapeHtml(d.terlambat)}</td><td style="text-align:center;">${escapeHtml(d.izin)}</td><td style="text-align:center;">${escapeHtml(d.sakit)}</td><td style="text-align:center;">${escapeHtml(d.cuti)}</td><td style="text-align:center;color:${d.alfa > 0 ? '#991b1b' : 'inherit'};font-weight:${d.alfa > 0 ? 'bold' : 'normal'};">${escapeHtml(d.alfa)}</td><td style="text-align:center;">${escapeHtml(d.totalHariKerja)}</td><td style="text-align:center;font-weight:bold;">${escapeHtml(d.persentase)}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('rekap-table').innerHTML = html;
+    }
+
+    function generateRekap() {
+      const bulan = parseInt(document.getElementById('rekap-bulan').value);
+      const tahun = parseInt(document.getElementById('rekap-tahun').value);
+
+      showToast('Generating rekap...', 'info');
+      google.script.run
+        .withSuccessHandler(result => {
+          showToast(result.message, 'success');
+          loadRekap();
+        })
+        .withFailureHandler(err => showToast('Gagal: ' + err.message, 'error'))
+        .generateRekapBulanan(bulan, tahun);
+    }
+
+    // ==================== LAPORAN ====================
+    function generateLaporan() {
+      const jenis = document.getElementById('laporan-jenis').value;
+      const btn = document.getElementById('btn-generate-laporan');
+      btn.disabled = true;
+      btn.textContent = 'Generating...';
+      document.getElementById('laporan-preview').innerHTML = '<div class="loading"><div class="spinner"></div><p>Membuat laporan...</p></div>';
+
+      google.script.run
+        .withSuccessHandler(result => {
+          btn.disabled = false;
+          btn.textContent = 'Generate & Preview';
+          if (result.success) {
+            lastLaporanHtml = result.html;
+            document.getElementById('laporan-preview').innerHTML = '<div class="report-preview">' + result.html + '</div>';
+            document.getElementById('btn-kirim-laporan').disabled = false;
+            showToast(result.message, 'success');
+            loadLaporanHistory();
+          } else {
+            showToast(result.message, 'error');
+          }
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = 'Generate & Preview';
+          showToast('Gagal: ' + err.message, 'error');
+        })
+        .generateLaporanManual(jenis);
+    }
+
+    function kirimLaporan() {
+      if (!lastLaporanHtml) return;
+      const jenisLabel = document.getElementById('laporan-jenis').selectedOptions[0].textContent;
+      const btn = document.getElementById('btn-kirim-laporan');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+
+      const subject = 'Laporan ' + jenisLabel + ' Absen PJLP - ' + new Date().toLocaleDateString('id-ID');
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.textContent = 'Kirim ke Email';
+          btn.disabled = false;
+          if (res && res.success) {
+            showToast('Laporan berhasil dikirim ke email PPK!', 'success');
+          } else {
+            showToast((res && res.message) || 'Gagal kirim', 'error');
+          }
+          loadLaporanHistory();
+        })
+        .withFailureHandler(err => {
+          btn.textContent = 'Kirim ke Email';
+          btn.disabled = false;
+          showToast('Gagal kirim email: ' + err.message, 'error');
+        })
+        .kirimEmailLaporan(subject, lastLaporanHtml);
+    }
+
+    function loadLaporanHistory() {
+      google.script.run
+        .withSuccessHandler(res => renderLaporanHistory(res.data))
+        .withFailureHandler(() => {
+          document.getElementById('laporan-history').innerHTML = '<p style="color:#64748b;text-align:center;">Belum ada riwayat laporan.</p>';
+        })
+        .getDataLaporan();
+    }
+
+    function renderLaporanHistory(data) {
+      if (!data || data.length === 0) {
+        document.getElementById('laporan-history').innerHTML = '<p style="color:#64748b;text-align:center;padding:20px;">Belum ada riwayat laporan.</p>';
+        return;
+      }
+
+      let html = `<table><thead><tr><th>Waktu</th><th>Jenis</th><th>Periode</th><th>Status</th></tr></thead><tbody>`;
+      data.forEach(d => {
+        html += `<tr><td style="white-space:nowrap;">${escapeHtml(d.timestamp)}</td><td>${escapeHtml(d.jenis)}</td><td>${escapeHtml(d.periode)}</td><td><span class="badge badge-disetujui">${escapeHtml(d.status)}</span></td></tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('laporan-history').innerHTML = html;
+    }
+
+    // ==================== KELUARAN ====================
+    function loadKeluaran() {
+      google.script.run
+        .withSuccessHandler(res => renderKeluaran(res.data))
+        .withFailureHandler(() => {
+          document.getElementById('keluaran-list').innerHTML = '<p style="color:#dc2626;">Gagal memuat data.</p>';
+        })
+        .getKeluaranPJLP();
+    }
+
+    function renderKeluaran(data) {
+      if (!data || data.length === 0) {
+        document.getElementById('keluaran-list').innerHTML = '<p style="color:#64748b;">Tidak ada data keluaran. Isi PJLP_DATA di Code.gs terlebih dahulu.</p>';
+        return;
+      }
+
+      const colors = ['#16a34a', '#2563eb', '#9333ea', '#ca8a04'];
+      const bgColors = ['#dcfce7', '#dbeafe', '#f3e8ff', '#fef9c3'];
+      let html = '';
+      data.forEach((p, i) => {
+        html += `<div class="keluaran-card"><div class="keluaran-header" style="background:${bgColors[i % 4]};"><strong>${escapeHtml(p.nama)}</strong><span class="keluaran-badge" style="background:${colors[i % 4]};color:white;">${escapeHtml(p.jabatan)}</span></div><div class="keluaran-body"><ol>`;
+        if (p.keluaran) {
+          p.keluaran.forEach(k => { html += `<li>${escapeHtml(k)}</li>`; });
+        }
+        html += `</ol><div style="margin-top:8px;font-size:12px;color:#6b7280;">Frekuensi: Bulanan | Volume: 1 Dokumen per item | SPK: ${escapeHtml(p.nomor_spk)}</div></div></div>`;
+      });
+      document.getElementById('keluaran-list').innerHTML = html;
+    }
+
+    // ==================== JURNAL ====================
+    function loadJurnalAdmin() {
+      const tanggal = document.getElementById('jurnal-tanggal').value;
+      if (!tanggal) { showToast('Pilih tanggal terlebih dahulu', 'error'); return; }
+      document.getElementById('jurnal-admin-list').innerHTML = '<div class="loading"><div class="spinner"></div><p>Memuat jurnal...</p></div>';
+
+      google.script.run
+        .withSuccessHandler(res => renderJurnalAdmin(res.data))
+        .withFailureHandler(() => {
+          document.getElementById('jurnal-admin-list').innerHTML = '<p style="color:#dc2626;">Gagal memuat data.</p>';
+        })
+        .getJurnalAdmin(tanggal);
+    }
+
+    function renderJurnalAdmin(data) {
+      const filterNik = document.getElementById('jurnal-filter-pjlp').value;
+      if (filterNik) data = data.filter(d => d.nik === filterNik);
+
+      document.getElementById('jrnTotalHariIni').textContent = data.length;
+      document.getElementById('jrnBelumVerifikasi').textContent = data.filter(d => d.statusVerifikasi === 'Belum Diverifikasi').length;
+
+      if (!data || data.length === 0) {
+        document.getElementById('jurnal-admin-list').innerHTML = '<p style="color:#64748b;text-align:center;padding:20px;">Tidak ada jurnal pada tanggal ini.</p>';
+        return;
+      }
+
+      let html = '';
+      data.forEach(j => {
+        const badgeCls = j.statusVerifikasi === 'Terverifikasi' ? 'badge-terverifikasi' :
+                         j.statusVerifikasi === 'Ditolak' ? 'badge-ditolak-j' :
+                         j.statusVerifikasi === 'Revisi' ? 'badge-revisi' : 'badge-belum';
+
+        html += `<div class="jurnal-card"><div class="jurnal-card-header"><div><div class="jurnal-card-name">${escapeHtml(j.nama)}</div><div class="jurnal-card-meta">${escapeHtml(j.jabatan)} &bull; ${escapeHtml(j.waktu)}</div></div><span class="badge-verif ${badgeCls}">${escapeHtml(j.statusVerifikasi)}</span></div><div class="jurnal-card-body"><div class="jurnal-card-kategori">${escapeHtml(j.kategori)}</div><div class="jurnal-card-kegiatan">${escapeHtml(j.kegiatan)}</div><div class="jurnal-card-desc">${escapeHtml(j.deskripsi)}</div><div class="jurnal-card-attach">`;
+
+        const fotoSafe = sanitizeUrl(j.fotoUrl);
+        const thumbSafe = sanitizeUrl(j.thumbnailUrl) || fotoSafe;
+        if (fotoSafe) {
+          html += `<a href="${escapeHtml(fotoSafe)}" target="_blank"><img class="jurnal-thumb" src="${escapeHtml(thumbSafe)}" onerror="this.style.display='none'"></a>`;
+          if (j.fotoLokasiValid) {
+            const latDisplay = j.fotoLat ? parseFloat(j.fotoLat).toFixed(4) : '-';
+            const lngDisplay = j.fotoLng ? parseFloat(j.fotoLng).toFixed(4) : '-';
+            html += `<span class="jurnal-geo-tag ${j.fotoLokasiValid === 'Ya' ? 'geo-valid' : 'geo-invalid'}">&#128205; ${j.fotoLokasiValid === 'Ya' ? 'GPS Valid' : 'Luar Area'} (${escapeHtml(latDisplay)}, ${escapeHtml(lngDisplay)})</span>`;
+          }
+        }
+        const dokSafe = sanitizeUrl(j.dokumenUrl);
+        if (dokSafe) {
+          html += `<a class="jurnal-file-link" href="${escapeHtml(dokSafe)}" target="_blank">&#128196; ${escapeHtml(j.namaFile || 'Dokumen')}</a>`;
+        }
+        html += `</div></div>`;
+
+        if (j.statusVerifikasi === 'Belum Diverifikasi') {
+          html += `<div class="jurnal-card-actions"><input type="text" id="catatan-${j.rowIndex}" placeholder="Catatan (opsional)..."><button class="btn btn-sm btn-success" onclick="verifikasiJurnal(${j.rowIndex},'Terverifikasi')">Verifikasi</button><button class="btn btn-sm btn-outline" style="color:#9a3412;border-color:#9a3412;" onclick="verifikasiJurnal(${j.rowIndex},'Revisi')">Revisi</button><button class="btn btn-sm btn-danger" onclick="verifikasiJurnal(${j.rowIndex},'Ditolak')">Tolak</button></div>`;
+        } else if (j.catatanAdmin) {
+          html += `<div style="padding:8px 16px;background:#f8fafc;border-top:1px solid #f1f5f9;font-size:12px;color:#6b7280;">Admin: ${escapeHtml(j.catatanAdmin)}</div>`;
+        }
+
+        html += `</div>`;
+      });
+
+      document.getElementById('jurnal-admin-list').innerHTML = html;
+    }
+
+    function verifikasiJurnal(rowIndex, status) {
+      const catatanEl = document.getElementById('catatan-' + rowIndex);
+      const catatan = catatanEl ? catatanEl.value : '';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          showToast(res.message, 'success');
+          loadJurnalAdmin();
+        })
+        .withFailureHandler(err => showToast('Gagal: ' + err.message, 'error'))
+        .verifikasiJurnal(rowIndex, status, catatan);
+    }
+
+    function initJurnalTab() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      document.getElementById('jurnal-tanggal').value = `${yyyy}-${mm}-${dd}`;
+
+      const sel = document.getElementById('jurnal-filter-pjlp');
+      google.script.run
+        .withSuccessHandler(res => {
+          const pjlpList = res.data || [];
+          pjlpList.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.nik;
+            opt.textContent = escapeHtml(p.nama);
+            sel.appendChild(opt);
+          });
+        })
+        .getKeluaranPJLP();
+
+      loadJurnalAdmin();
+    }
+
+    // ==================== UTILS ====================
+    function showToast(msg, type) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = 'toast toast-' + type + ' show';
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    function getAbsenUrl() {
+      return window.location.href.replace('?page=admin', '');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f4f8; color: #1a202c; min-height: 100vh; }
+
+    .header { background: linear-gradient(135deg, #1e3a5f, #2563eb); color: white; padding: 16px; text-align: center; position: sticky; top: 0; z-index: 10; }
+    .header h1 { font-size: 16px; font-weight: 600; }
+    .header p { font-size: 12px; opacity: 0.8; margin-top: 4px; }
+
+    .container { max-width: 480px; margin: 0 auto; padding: 16px; }
+
+    .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .card-title { font-size: 14px; font-weight: 600; color: #64748b; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-yellow { background: #fef9c3; color: #854d0e; }
+    .badge-red { background: #fecaca; color: #991b1b; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; color: #374151; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px;
+      font-size: 16px; background: #f9fafb; transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: #2563eb; background: white;
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; min-height: 48px; }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+    .btn-success { background: #16a34a; color: white; }
+    .btn-success:hover { background: #15803d; }
+    .btn-success:disabled { background: #86efac; cursor: not-allowed; opacity: 0.6; }
+    .btn-danger { background: #dc2626; color: white; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-danger:disabled { background: #fca5a5; cursor: not-allowed; opacity: 0.6; }
+    .btn-outline { background: white; color: #2563eb; border: 2px solid #2563eb; }
+    .btn-outline:hover { background: #eff6ff; }
+    .btn-sm { padding: 8px 16px; font-size: 14px; width: auto; min-height: 36px; }
+
+    .btn-tooltip { font-size: 11px; color: #6b7280; text-align: center; margin-top: 4px; min-height: 16px; }
+
+    .clock { font-size: 48px; font-weight: 700; text-align: center; color: #1e3a5f; letter-spacing: 2px; }
+    .date-display { text-align: center; font-size: 14px; color: #64748b; margin-top: 4px; }
+
+    .user-info { display: flex; align-items: center; gap: 12px; }
+    .user-avatar { width: 48px; height: 48px; border-radius: 50%; background: #2563eb; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; font-weight: 700; flex-shrink: 0; }
+    .user-detail h3 { font-size: 16px; font-weight: 600; }
+    .user-detail p { font-size: 13px; color: #64748b; }
+
+    .absen-status { text-align: center; padding: 16px; background: #f0f9ff; border-radius: 8px; margin: 12px 0; }
+    .absen-status .time { font-size: 24px; font-weight: 700; color: #1e3a5f; }
+    .absen-status .label { font-size: 12px; color: #64748b; }
+
+    .gps-indicator { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
+    .gps-ok { background: #dcfce7; color: #166534; }
+    .gps-warn { background: #fef9c3; color: #854d0e; }
+    .gps-loading { background: #f3f4f6; color: #6b7280; }
+
+    .riwayat-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+    .riwayat-item:last-child { border-bottom: none; }
+    .riwayat-date { font-size: 14px; font-weight: 500; }
+    .riwayat-time { font-size: 13px; color: #64748b; }
+
+    .tab-bar { display: flex; background: white; border-radius: 10px; padding: 4px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .tab-btn { flex: 1; padding: 10px; text-align: center; border: none; background: transparent; font-size: 13px; font-weight: 500; border-radius: 8px; cursor: pointer; color: #64748b; }
+    .tab-btn.active { background: #2563eb; color: white; }
+
+    .spinner { width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; vertical-align: middle; margin-right: 8px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); padding: 12px 24px; border-radius: 10px; color: white; font-size: 14px; font-weight: 500; z-index: 100; max-width: 90%; text-align: center; animation: slideDown 0.3s ease; }
+    .toast-success { background: #16a34a; }
+    .toast-error { background: #dc2626; }
+    .toast-warning { background: #d97706; }
+    @keyframes slideDown { from { transform: translateX(-50%) translateY(-20px); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }
+
+    .session-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .session-modal-box { background: white; border-radius: 16px; padding: 28px 24px; max-width: 320px; width: 100%; text-align: center; }
+    .session-modal-icon { font-size: 48px; margin-bottom: 12px; }
+    .session-modal-title { font-size: 17px; font-weight: 700; color: #1e3a5f; margin-bottom: 8px; }
+    .session-modal-msg { font-size: 13px; color: #6b7280; margin-bottom: 20px; line-height: 1.5; }
+
+    .confirm-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 150; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .confirm-box { background: white; border-radius: 16px; padding: 24px; max-width: 300px; width: 100%; text-align: center; }
+    .confirm-box p { font-size: 15px; margin-bottom: 16px; color: #1a202c; }
+    .confirm-btns { display: flex; gap: 10px; }
+    .confirm-btns button { flex: 1; }
+
+    .offline-banner { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #dc2626; color: white; text-align: center; padding: 10px; font-size: 13px; font-weight: 600; z-index: 90; }
+    .offline-banner.show { display: block; }
+
+    .loading-overlay { position: fixed; inset: 0; background: #f0f4f8; z-index: 300; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .loading-overlay .spinner-lg { width: 40px; height: 40px; border: 4px solid #d1d5db; border-top-color: #2563eb; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 12px; }
+    .loading-overlay p { font-size: 14px; color: #6b7280; }
+
+    .hidden { display: none; }
+    .mb-8 { margin-bottom: 8px; }
+    .mb-16 { margin-bottom: 16px; }
+    .text-center { text-align: center; }
+    .text-sm { font-size: 13px; color: #64748b; }
+
+    .upload-area { border: 2px dashed #d1d5db; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.2s; background: #fafbfc; }
+    .upload-area:hover, .upload-area.dragover { border-color: #2563eb; background: #eff6ff; }
+    .upload-area.has-file { border-color: #16a34a; background: #f0fdf4; }
+    .upload-area input[type="file"] { display: none; }
+    .upload-icon { font-size: 32px; margin-bottom: 8px; }
+    .upload-text { font-size: 13px; color: #6b7280; }
+    .upload-preview { margin-top: 10px; }
+    .upload-preview img { max-width: 100%; max-height: 200px; border-radius: 8px; object-fit: cover; }
+    .file-info { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #f0f9ff; border-radius: 8px; margin-top: 8px; font-size: 13px; }
+    .file-info .remove-btn { margin-left: auto; color: #dc2626; cursor: pointer; font-weight: bold; }
+    .geo-tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; margin-top: 6px; }
+    .geo-valid { background: #dcfce7; color: #166534; }
+    .geo-invalid { background: #fecaca; color: #991b1b; }
+    .jurnal-item { background: white; border-radius: 10px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .jurnal-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .jurnal-kegiatan { font-size: 14px; font-weight: 600; color: #1e3a5f; }
+    .jurnal-waktu { font-size: 11px; color: #6b7280; }
+    .jurnal-kategori { font-size: 12px; color: #2563eb; margin-bottom: 4px; }
+    .jurnal-desc { font-size: 13px; color: #374151; margin-bottom: 6px; }
+    .jurnal-attachments { display: flex; gap: 8px; flex-wrap: wrap; }
+    .jurnal-thumb { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; border: 1px solid #e5e7eb; cursor: pointer; }
+    .jurnal-file-link { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #f0f4f8; border-radius: 6px; font-size: 12px; color: #2563eb; text-decoration: none; }
+    .badge-verif { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+    .badge-belum { background: #fef9c3; color: #854d0e; }
+    .badge-terverifikasi { background: #dcfce7; color: #166534; }
+    .badge-ditolak { background: #fecaca; color: #991b1b; }
+    .upload-progress { height: 4px; background: #e5e7eb; border-radius: 2px; margin-top: 8px; overflow: hidden; }
+    .upload-progress-bar { height: 100%; background: #2563eb; border-radius: 2px; transition: width 0.3s; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Absen PJLP 2026</h1>
+  <p>Politeknik Kelautan dan Perikanan Sorong</p>
+</div>
+
+<div id="loadingOverlay" class="loading-overlay hidden">
+  <div class="spinner-lg"></div>
+  <p>Memverifikasi sesi...</p>
+</div>
+
+<div id="offlineBanner" class="offline-banner">Tidak ada koneksi internet</div>
+
+<div id="sessionModal" class="session-modal hidden">
+  <div class="session-modal-box">
+    <div class="session-modal-icon">&#128274;</div>
+    <div class="session-modal-title">Sesi Berakhir</div>
+    <div class="session-modal-msg">
+      Anda telah login di perangkat lain, atau sesi hari ini telah berakhir.<br><br>
+      Silakan login kembali untuk melanjutkan.
+    </div>
+    <button class="btn btn-primary" onclick="forceLogout()">Login Kembali</button>
+  </div>
+</div>
+
+<div id="confirmPulangModal" class="confirm-modal hidden">
+  <div class="confirm-box">
+    <p>Yakin ingin <strong>absen pulang</strong> sekarang?</p>
+    <div class="confirm-btns">
+      <button class="btn btn-outline btn-sm" onclick="closeConfirmPulang()">Batal</button>
+      <button class="btn btn-danger btn-sm" onclick="confirmAbsenPulang()">Ya, Pulang</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="container">
+  <div class="card" style="margin-top: 24px;">
+    <div class="text-center mb-16">
+      <div style="font-size: 48px; margin-bottom: 8px;">&#128274;</div>
+      <h2 style="font-size: 18px; font-weight: 600;">Masuk Absensi</h2>
+      <p class="text-sm">Masukkan NIK dan PIN Anda</p>
+    </div>
+    <div class="form-group">
+      <label>NIK</label>
+      <input type="text" id="inputNIK" placeholder="Masukkan 16 digit NIK" inputmode="numeric" maxlength="16"
+             oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+    </div>
+    <div class="form-group">
+      <label>PIN (4 digit terakhir NIK)</label>
+      <input type="password" id="inputPIN" placeholder="Masukkan PIN" inputmode="numeric" maxlength="4"
+             oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+    </div>
+    <button class="btn btn-primary" onclick="handleLogin()" id="btnLogin">Masuk</button>
+  </div>
+</div>
+
+<!-- MAIN PAGE -->
+<div id="mainPage" class="container hidden">
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('absen')">Absen</button>
+    <button class="tab-btn" onclick="switchTab('jurnal')">Jurnal</button>
+    <button class="tab-btn" onclick="switchTab('izin')">Izin/Cuti</button>
+    <button class="tab-btn" onclick="switchTab('riwayat')">Riwayat</button>
+  </div>
+
+  <!-- TAB: ABSEN -->
+  <div id="tabAbsen">
+    <div class="card">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">M</div>
+        <div class="user-detail">
+          <h3 id="userName">-</h3>
+          <p id="userJabatan">-</p>
+        </div>
+        <button class="btn-sm btn-outline" style="margin-left: auto;" onclick="handleLogout()">Keluar</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="clock" id="liveClock">--:--:--</div>
+      <div class="date-display" id="liveDate">-</div>
+    </div>
+    <div id="gpsStatus" class="gps-indicator gps-loading"><span>&#128205;</span> Mengambil lokasi GPS...</div>
+    <div id="absenStatusCard" class="card hidden">
+      <div class="card-title">Status Hari Ini</div>
+      <div style="display: flex; gap: 16px;">
+        <div class="absen-status" style="flex: 1;"><div class="label">Masuk</div><div class="time" id="statusMasuk">-</div></div>
+        <div class="absen-status" style="flex: 1;"><div class="label">Pulang</div><div class="time" id="statusPulang">-</div></div>
+      </div>
+    </div>
+    <div id="gpsBlocker" class="card" style="background:#fef2f2;text-align:center;">
+      <div style="font-size:36px;margin-bottom:8px;">&#128205;</div>
+      <p style="font-size:15px;font-weight:600;color:#991b1b;">Lokasi GPS Belum Aktif</p>
+      <p style="font-size:13px;color:#6b7280;margin-top:6px;">Nyalakan GPS/Lokasi di HP Anda dan izinkan akses lokasi untuk bisa melakukan absensi.</p>
+      <button class="btn btn-outline" style="margin-top:12px;" onclick="retryGPS()">Coba Lagi</button>
+    </div>
+    <div id="btnAbsenMasuk" class="hidden">
+      <button class="btn btn-success" onclick="handleAbsenMasuk()" id="btnMasuk">Absen Masuk</button>
+      <div class="btn-tooltip" id="tipMasuk"></div>
+    </div>
+    <div id="btnAbsenPulang" class="hidden" style="margin-top: 12px;">
+      <button class="btn btn-danger" onclick="showConfirmPulang()" id="btnPulang">Absen Pulang</button>
+      <div class="btn-tooltip" id="tipPulang"></div>
+    </div>
+    <div id="absenComplete" class="hidden" style="margin-top: 12px;"><div class="card text-center" style="background: #dcfce7;"><p style="font-size: 16px; font-weight: 600; color: #166534;">Absensi hari ini sudah lengkap</p></div></div>
+  </div>
+
+  <!-- TAB: JURNAL -->
+  <div id="tabJurnal" class="hidden">
+    <div class="card">
+      <div class="card-title">Jurnal Harian Pekerjaan</div>
+      <p class="text-sm mb-16">Catat kegiatan Anda hari ini beserta bukti foto dan dokumen.</p>
+      <div class="form-group"><label>Kategori Keluaran (sesuai SPK)</label><select id="jurnalKategori" onchange="onKategoriChange()"><option value="">-- Pilih keluaran --</option></select></div>
+      <div class="form-group"><label>Nama Kegiatan</label><input type="text" id="jurnalKegiatan" placeholder="Contoh: Melayani tamu dari BPPSDMKP..."></div>
+      <div class="form-group"><label>Deskripsi Detail</label><textarea id="jurnalDeskripsi" placeholder="Jelaskan apa yang dikerjakan, berapa lama, dan hasilnya..."></textarea></div>
+      <div class="form-group">
+        <label>Foto Bukti Kegiatan (+ GPS tagging)</label>
+        <div class="upload-area" id="fotoUploadArea" onclick="document.getElementById('fotoInput').click()">
+          <input type="file" id="fotoInput" accept="image/*" capture="environment" onchange="handleFotoSelect(event)">
+          <div id="fotoPreviewContainer"><div class="upload-icon">&#128248;</div><div class="upload-text">Ketuk untuk ambil foto atau pilih dari galeri</div><div class="upload-text" style="font-size:11px;color:#9ca3af;margin-top:4px;">Foto akan ditag dengan lokasi GPS Anda saat ini</div></div>
+        </div>
+        <div id="fotoGeoTag" class="hidden"></div>
+        <div id="fotoUploadProgress" class="hidden"><div class="upload-progress"><div class="upload-progress-bar" id="fotoProgressBar" style="width:0%"></div></div><div class="text-sm" style="margin-top:4px;" id="fotoUploadStatus">Mengupload foto...</div></div>
+      </div>
+      <div class="form-group">
+        <label>Dokumen Pendukung (opsional)</label>
+        <div class="upload-area" id="dokUploadArea" onclick="document.getElementById('dokInput').click()">
+          <input type="file" id="dokInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" onchange="handleDokSelect(event)">
+          <div id="dokPreviewContainer"><div class="upload-icon">&#128196;</div><div class="upload-text">Ketuk untuk pilih dokumen (PDF, Word, Excel)</div></div>
+        </div>
+        <div id="dokUploadProgress" class="hidden"><div class="upload-progress"><div class="upload-progress-bar" id="dokProgressBar" style="width:0%"></div></div><div class="text-sm" style="margin-top:4px;" id="dokUploadStatus">Mengupload dokumen...</div></div>
+      </div>
+      <button class="btn btn-primary" onclick="handleSubmitJurnal()" id="btnSubmitJurnal">Simpan Jurnal Hari Ini</button>
+    </div>
+    <div class="card"><div class="card-title">Jurnal Saya (Terbaru)</div><div id="jurnalRiwayatList"><p class="text-sm text-center">Memuat riwayat jurnal...</p></div></div>
+  </div>
+
+  <!-- TAB: IZIN -->
+  <div id="tabIzin" class="hidden">
+    <div class="card">
+      <div class="card-title">Ajukan Izin / Sakit / Cuti</div>
+      <p class="text-sm mb-16">Sisa cuti: <strong id="sisaCutiDisplay">-</strong> hari</p>
+      <div class="form-group"><label>Jenis</label><select id="jenisIzin"><option value="Izin">Izin</option><option value="Sakit">Sakit</option><option value="Cuti">Cuti</option></select></div>
+      <div class="form-group"><label>Tanggal Mulai</label><input type="date" id="tglMulai"></div>
+      <div class="form-group"><label>Tanggal Selesai</label><input type="date" id="tglSelesai"></div>
+      <div class="form-group"><label>Alasan</label><textarea id="alasanIzin" placeholder="Jelaskan alasan pengajuan..."></textarea></div>
+      <div class="form-group"><label>URL Lampiran (opsional, wajib untuk sakit > 1 hari)</label><input type="url" id="lampiranUrl" placeholder="Link Google Drive surat dokter..."></div>
+      <button class="btn btn-primary" onclick="handleAjukanIzin()" id="btnAjukanIzin">Kirim Pengajuan</button>
+    </div>
+  </div>
+
+  <!-- TAB: RIWAYAT -->
+  <div id="tabRiwayat" class="hidden">
+    <div class="card"><div class="card-title">Riwayat Absen (10 Terakhir)</div><div id="riwayatList"><p class="text-sm text-center">Memuat data...</p></div></div>
+  </div>
+</div>
+
+<script>
+  // ==================== STATE ====================
+  var currentUser = null;
+  var currentLat = null;
+  var currentLng = null;
+  var gpsReady = false;
+  var isProcessing = false;
+
+  // ==================== ESCAPE HTML ====================
+  function escapeHtml(str) {
+    if (!str) return '';
+    var div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ==================== CLOCK WIT ====================
+  function updateClock() {
+    var now = new Date();
+    document.getElementById('liveClock').textContent =
+      now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jayapura', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    document.getElementById('liveDate').textContent =
+      now.toLocaleDateString('id-ID', { timeZone: 'Asia/Jayapura', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // ==================== OFFLINE DETECTION ====================
+  function updateOnlineStatus() {
+    var banner = document.getElementById('offlineBanner');
+    banner.classList.toggle('show', !navigator.onLine);
+  }
+  window.addEventListener('online', updateOnlineStatus);
+  window.addEventListener('offline', updateOnlineStatus);
+  updateOnlineStatus();
+
+  // ==================== GPS ====================
+  var gpsWatchId = null;
+  var gpsDenied = false;
+  var MAKS_AKURASI_METER = 500;
+  var ZONA_KAMPUS = [
+    { nama: 'Gedung Airaha', lat: -0.8284941, lng: 131.2344884, radius: 500 },
+    { nama: 'Kampus Utama',  lat: -0.8289928, lng: 131.2352536, radius: 500 },
+  ];
+
+  function initGPS() {
+    if (!navigator.geolocation) { setGPSStatus('warn', 'Browser tidak mendukung GPS'); showGPSBlocker(true, 'Gunakan browser Chrome.'); return; }
+    setGPSStatus('loading', 'Mengambil lokasi GPS... (tunggu beberapa detik)');
+    showGPSBlocker(true, null);
+    if (gpsWatchId !== null) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; }
+
+    gpsWatchId = navigator.geolocation.watchPosition(
+      function(pos) {
+        var acc = pos.coords.accuracy;
+        if (acc > MAKS_AKURASI_METER) { setGPSStatus('loading', 'Menunggu sinyal GPS... (akurasi ' + Math.round(acc) + 'm, butuh ' + MAKS_AKURASI_METER + 'm)'); return; }
+        currentLat = pos.coords.latitude; currentLng = pos.coords.longitude; gpsReady = true; gpsDenied = false;
+        showGPSBlocker(false); checkAbsenStatus();
+        var cek = cekZonaKampus(currentLat, currentLng);
+        if (cek.valid) { setGPSStatus('ok', '&#128205; Di area ' + cek.namaZona + ' (' + Math.round(cek.jarak) + 'm) - akurasi ' + Math.round(acc) + 'm'); }
+        else { setGPSStatus('warn', 'Di luar area kampus (' + Math.round(cek.jarakTerdekat) + 'm) - akurasi ' + Math.round(acc) + 'm'); }
+      },
+      function(err) {
+        gpsReady = false; gpsDenied = true;
+        var pesan = err.code === 1 ? 'Akses lokasi ditolak.' : err.code === 2 ? 'GPS tidak tersedia.' : 'Waktu pencarian habis.';
+        setGPSStatus('warn', pesan); showGPSBlocker(true, pesan);
+      },
+      { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }
+    );
+  }
+
+  function cekZonaKampus(lat, lng) {
+    var jarakTerdekat = Infinity, namaZonaTerdekat = '';
+    for (var z = 0; z < ZONA_KAMPUS.length; z++) {
+      var zona = ZONA_KAMPUS[z]; var jarak = haversine(lat, lng, zona.lat, zona.lng);
+      if (jarak <= zona.radius) return { valid: true, namaZona: zona.nama, jarak: jarak };
+      if (jarak < jarakTerdekat) { jarakTerdekat = jarak; namaZonaTerdekat = zona.nama; }
+    }
+    return { valid: false, jarakTerdekat: jarakTerdekat, namaZonaTerdekat: namaZonaTerdekat };
+  }
+
+  function showGPSBlocker(show, message) {
+    var blocker = document.getElementById('gpsBlocker');
+    if (show) { blocker.classList.remove('hidden'); if (message) blocker.querySelector('p:nth-child(3)').textContent = message; document.getElementById('btnAbsenMasuk').classList.add('hidden'); document.getElementById('btnAbsenPulang').classList.add('hidden'); }
+    else { blocker.classList.add('hidden'); }
+  }
+
+  function retryGPS() { gpsReady = false; gpsDenied = false; currentLat = null; currentLng = null; showToast('Mencari ulang GPS...', 'warning'); initGPS(); }
+  function setGPSStatus(type, text) { var el = document.getElementById('gpsStatus'); el.className = 'gps-indicator gps-' + type; el.innerHTML = text; }
+
+  function haversine(lat1, lon1, lat2, lon2) {
+    var R = 6371000, toRad = function(d) { return d * Math.PI / 180; };
+    var dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+    var a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)*Math.sin(dLon/2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  }
+
+  // ==================== SESSION ====================
+  function checkSessionExpired(res) { if (res && res.sessionExpired === true) { showSessionModal(); return true; } return false; }
+  function showSessionModal() { document.getElementById('sessionModal').classList.remove('hidden'); }
+  function forceLogout() { document.getElementById('sessionModal').classList.add('hidden'); currentUser = null; localStorage.removeItem('pjlp_session'); document.getElementById('loginPage').classList.remove('hidden'); document.getElementById('mainPage').classList.add('hidden'); document.getElementById('inputNIK').value = ''; document.getElementById('inputPIN').value = ''; }
+
+  // ==================== CONFIRM PULANG ====================
+  function showConfirmPulang() { document.getElementById('confirmPulangModal').classList.remove('hidden'); }
+  function closeConfirmPulang() { document.getElementById('confirmPulangModal').classList.add('hidden'); }
+  function confirmAbsenPulang() { closeConfirmPulang(); doAbsenPulang(); }
+
+  // ==================== LOGIN ====================
+  function handleLogin() {
+    if (isProcessing) return;
+    var nik = document.getElementById('inputNIK').value.trim();
+    var pin = document.getElementById('inputPIN').value.trim();
+    if (!nik || !pin) { showToast('Masukkan NIK dan PIN', 'error'); return; }
+    if (!/^\d{16}$/.test(nik)) { showToast('NIK harus 16 digit angka', 'error'); return; }
+    if (!/^\d{4}$/.test(pin)) { showToast('PIN harus 4 digit angka', 'error'); return; }
+
+    isProcessing = true;
+    setLoading('btnLogin', true, 'Memverifikasi...');
+    google.script.run
+      .withSuccessHandler(function(res) { isProcessing = false; setLoading('btnLogin', false); if (res.success) { currentUser = res.data; localStorage.setItem('pjlp_session', JSON.stringify(currentUser)); showMainPage(); showToast('Selamat datang, ' + escapeHtml(currentUser.nama), 'success'); } else { showToast(res.message, 'error'); } })
+      .withFailureHandler(function() { isProcessing = false; setLoading('btnLogin', false); showToast('Gagal terhubung ke server', 'error'); })
+      .loginPJLP(nik, pin);
+  }
+
+  function handleLogout() {
+    if (currentUser) { google.script.run.logoutPJLP(currentUser.nik, currentUser.token); }
+    currentUser = null; localStorage.removeItem('pjlp_session');
+    if (gpsWatchId !== null) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; }
+    document.getElementById('loginPage').classList.remove('hidden');
+    document.getElementById('mainPage').classList.add('hidden');
+    document.getElementById('inputNIK').value = ''; document.getElementById('inputPIN').value = '';
+  }
+
+  function showMainPage() {
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('mainPage').classList.remove('hidden');
+    document.getElementById('userName').textContent = escapeHtml(currentUser.nama);
+    document.getElementById('userJabatan').textContent = escapeHtml(currentUser.jabatan);
+    document.getElementById('userAvatar').textContent = currentUser.nama.charAt(0);
+    document.getElementById('sisaCutiDisplay').textContent = currentUser.sisaCuti;
+    var today = new Date().toISOString().split('T')[0];
+    document.getElementById('tglMulai').value = today;
+    document.getElementById('tglSelesai').value = today;
+    initGPS(); checkAbsenStatus(); loadRiwayat();
+  }
+
+  // ==================== ABSEN — KEDUA TOMBOL VISIBLE, DISABLED + TOOLTIP ====================
+  function checkAbsenStatus() {
+    if (!currentUser) return;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (checkSessionExpired(res)) return;
+        var d = res.data;
+        document.getElementById('absenStatusCard').classList.remove('hidden');
+
+        var btnMasukDiv = document.getElementById('btnAbsenMasuk');
+        var btnPulangDiv = document.getElementById('btnAbsenPulang');
+        var btnMasuk = document.getElementById('btnMasuk');
+        var btnPulang = document.getElementById('btnPulang');
+        var tipMasuk = document.getElementById('tipMasuk');
+        var tipPulang = document.getElementById('tipPulang');
+
+        if (d.status === 'belum_absen') {
+          document.getElementById('statusMasuk').textContent = '-';
+          document.getElementById('statusPulang').textContent = '-';
+          if (gpsReady) {
+            btnMasukDiv.classList.remove('hidden');
+            btnPulangDiv.classList.remove('hidden');
+            btnMasuk.disabled = false;
+            btnPulang.disabled = true;
+            tipMasuk.textContent = '';
+            tipPulang.textContent = 'Absen masuk terlebih dahulu';
+          }
+          document.getElementById('absenComplete').classList.add('hidden');
+        } else if (d.status === 'sudah_masuk') {
+          document.getElementById('statusMasuk').textContent = d.jamMasuk;
+          document.getElementById('statusPulang').textContent = '-';
+          if (gpsReady) {
+            btnMasukDiv.classList.remove('hidden');
+            btnPulangDiv.classList.remove('hidden');
+            btnMasuk.disabled = true;
+            btnPulang.disabled = false;
+            tipMasuk.textContent = 'Sudah absen masuk pukul ' + escapeHtml(d.jamMasuk);
+            tipPulang.textContent = '';
+          }
+          document.getElementById('absenComplete').classList.add('hidden');
+        } else {
+          document.getElementById('statusMasuk').textContent = d.jamMasuk;
+          document.getElementById('statusPulang').textContent = d.jamPulang;
+          btnMasukDiv.classList.add('hidden');
+          btnPulangDiv.classList.add('hidden');
+          document.getElementById('absenComplete').classList.remove('hidden');
+        }
+      })
+      .withFailureHandler(function() {})
+      .getStatusAbsenHariIni(currentUser.nik, currentUser.token);
+  }
+
+  function handleAbsenMasuk() {
+    if (isProcessing) return; if (!gpsReady || gpsDenied) { showToast('GPS belum aktif!', 'error'); return; }
+    isProcessing = true; setLoading('btnMasuk', true, 'Memproses...');
+    google.script.run
+      .withSuccessHandler(function(res) { isProcessing = false; setLoading('btnMasuk', false); if (checkSessionExpired(res)) return; if (res.success) { showToast(res.message, 'success'); checkAbsenStatus(); loadRiwayat(); } else showToast(res.message, 'error'); })
+      .withFailureHandler(function() { isProcessing = false; setLoading('btnMasuk', false); showToast('Gagal absen masuk', 'error'); })
+      .absenMasuk(currentUser.nik, currentUser.token, currentLat, currentLng);
+  }
+
+  function doAbsenPulang() {
+    if (isProcessing) return; if (!gpsReady || gpsDenied) { showToast('GPS belum aktif!', 'error'); return; }
+    isProcessing = true; setLoading('btnPulang', true, 'Memproses...');
+    google.script.run
+      .withSuccessHandler(function(res) { isProcessing = false; setLoading('btnPulang', false); if (checkSessionExpired(res)) return; if (res.success) { showToast(res.message, 'success'); checkAbsenStatus(); loadRiwayat(); } else showToast(res.message, 'error'); })
+      .withFailureHandler(function() { isProcessing = false; setLoading('btnPulang', false); showToast('Gagal absen pulang', 'error'); })
+      .absenPulang(currentUser.nik, currentUser.token, currentLat, currentLng);
+  }
+
+  // ==================== IZIN ====================
+  function handleAjukanIzin() {
+    if (isProcessing) return;
+    var jenis = document.getElementById('jenisIzin').value, tglMulai = document.getElementById('tglMulai').value;
+    var tglSelesai = document.getElementById('tglSelesai').value, alasan = document.getElementById('alasanIzin').value.trim();
+    var lampiran = document.getElementById('lampiranUrl').value.trim();
+    if (!tglMulai || !tglSelesai || !alasan) { showToast('Lengkapi semua kolom wajib', 'error'); return; }
+    isProcessing = true; setLoading('btnAjukanIzin', true, 'Mengirim...');
+    google.script.run
+      .withSuccessHandler(function(res) { isProcessing = false; setLoading('btnAjukanIzin', false); if (checkSessionExpired(res)) return; if (res.success) { showToast(res.message, 'success'); document.getElementById('alasanIzin').value = ''; document.getElementById('lampiranUrl').value = ''; } else showToast(res.message, 'error'); })
+      .withFailureHandler(function() { isProcessing = false; setLoading('btnAjukanIzin', false); showToast('Gagal mengirim', 'error'); })
+      .ajukanIzin(currentUser.nik, currentUser.token, jenis, tglMulai, tglSelesai, alasan, lampiran);
+  }
+
+  // ==================== RIWAYAT ====================
+  function loadRiwayat() {
+    if (!currentUser) return;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (checkSessionExpired(res)) return;
+        var data = res.data;
+        var container = document.getElementById('riwayatList');
+        if (!data || data.length === 0) { container.innerHTML = '<p class="text-sm text-center">Belum ada riwayat absen</p>'; return; }
+        var html = '';
+        for (var i = 0; i < data.length; i++) {
+          var r = data[i];
+          var badgeClass = r.status === 'Hadir' ? 'badge-green' : r.status === 'Terlambat' ? 'badge-yellow' : r.status === 'Cuti' || r.status === 'Izin' ? 'badge-blue' : 'badge-red';
+          html += '<div class="riwayat-item"><div><div class="riwayat-date">' + escapeHtml(r.tanggal) + '</div><div class="riwayat-time">' + escapeHtml(r.jamMasuk) + ' - ' + escapeHtml(r.jamPulang) + ' (' + escapeHtml(r.jamKerja) + ')</div></div><span class="status-badge ' + badgeClass + '">' + escapeHtml(r.status) + '</span></div>';
+        }
+        container.innerHTML = html;
+      })
+      .getRiwayatAbsen(currentUser.nik, currentUser.token, 10);
+  }
+
+  // ==================== TABS ====================
+  var TAB_LIST = ['absen', 'jurnal', 'izin', 'riwayat'];
+  function switchTab(tab) {
+    var btns = document.querySelectorAll('.tab-btn');
+    for (var i = 0; i < btns.length; i++) { btns[i].classList.toggle('active', TAB_LIST[i] === tab); }
+    for (var t = 0; t < TAB_LIST.length; t++) {
+      var el = document.getElementById('tab' + TAB_LIST[t].charAt(0).toUpperCase() + TAB_LIST[t].slice(1));
+      if (el) el.classList.toggle('hidden', TAB_LIST[t] !== tab);
+    }
+    if (tab === 'riwayat') loadRiwayat();
+    if (tab === 'jurnal') { loadKeluaranDropdown(); loadJurnalRiwayat(); }
+  }
+
+  // ==================== UTILITIES ====================
+  function setLoading(btnId, loading, text) {
+    var btn = document.getElementById(btnId); if (!btn) return;
+    if (loading) { btn.disabled = true; btn._originalText = btn.innerHTML; btn.innerHTML = '<span class="spinner"></span>' + (text || 'Memproses...'); }
+    else { btn.disabled = false; btn.innerHTML = btn._originalText || 'Submit'; }
+  }
+
+  function showToast(message, type) {
+    var existing = document.querySelector('.toast'); if (existing) existing.remove();
+    var toast = document.createElement('div'); toast.className = 'toast toast-' + type; toast.textContent = message;
+    document.body.appendChild(toast); setTimeout(function() { if (toast.parentNode) toast.remove(); }, 3500);
+  }
+
+  // ==================== JURNAL ====================
+  var jurnalFotoUrl = '', jurnalFotoLat = '', jurnalFotoLng = '', jurnalDokUrl = '', jurnalDokName = '', jurnalThumbnailUrl = '';
+  var keluaranLoaded = false;
+
+  function loadKeluaranDropdown() {
+    if (keluaranLoaded || !currentUser) return;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (checkSessionExpired(res)) return;
+        var items = res.data;
+        var sel = document.getElementById('jurnalKategori');
+        sel.innerHTML = '<option value="">-- Pilih keluaran sesuai SPK --</option>';
+        if (items && items.length > 0) {
+          for (var i = 0; i < items.length; i++) { var opt = document.createElement('option'); opt.value = items[i]; opt.textContent = (i+1) + '. ' + items[i]; sel.appendChild(opt); }
+          var optLain = document.createElement('option'); optLain.value = 'Kegiatan Lainnya'; optLain.textContent = '[ Kegiatan Lainnya ]'; sel.appendChild(optLain);
+          keluaranLoaded = true;
+        }
+      })
+      .getKeluaranByNIK(currentUser.nik, currentUser.token);
+  }
+
+  function onKategoriChange() { var val = document.getElementById('jurnalKategori').value; if (val && val !== 'Kegiatan Lainnya') { var k = document.getElementById('jurnalKegiatan'); if (!k.value) k.value = val; } }
+
+  function handleFotoSelect(event) {
+    var file = event.target.files[0]; if (!file) return;
+    if (file.size > 10*1024*1024) { showToast('Ukuran foto maksimal 10MB', 'error'); return; }
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById('fotoPreviewContainer').innerHTML = '<div class="upload-preview"><img src="' + e.target.result + '" alt="Preview"></div><div class="file-info"><span>' + escapeHtml(file.name) + ' (' + (file.size/1024).toFixed(0) + ' KB)</span><span class="remove-btn" onclick="clearFoto()">x</span></div>';
+      document.getElementById('fotoUploadArea').classList.add('has-file');
+      if (gpsReady) {
+        var cek = cekZonaKampus(currentLat, currentLng); var valid = cek.valid; var jarak = valid ? cek.jarak : cek.jarakTerdekat;
+        document.getElementById('fotoGeoTag').innerHTML = '<div class="geo-tag ' + (valid ? 'geo-valid' : 'geo-invalid') + '">&#128205; ' + (valid ? 'Lokasi valid' : 'Di luar area') + ' (' + Math.round(jarak) + 'm)</div>';
+        document.getElementById('fotoGeoTag').classList.remove('hidden');
+      }
+      uploadFoto(e.target.result.split(',')[1], file.name, file.type);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function uploadFoto(base64, fileName, mimeType) {
+    document.getElementById('fotoUploadProgress').classList.remove('hidden');
+    document.getElementById('fotoProgressBar').style.width = '30%';
+    document.getElementById('fotoUploadStatus').textContent = 'Mengupload foto...';
+    jurnalFotoLat = currentLat ? String(currentLat) : ''; jurnalFotoLng = currentLng ? String(currentLng) : '';
+    google.script.run
+      .withSuccessHandler(function(res) {
+        document.getElementById('fotoProgressBar').style.width = '100%';
+        if (checkSessionExpired(res)) return;
+        if (res.success) { jurnalFotoUrl = res.url; jurnalThumbnailUrl = res.thumbnailUrl || ''; document.getElementById('fotoUploadStatus').textContent = 'Foto berhasil diupload!'; setTimeout(function() { document.getElementById('fotoUploadProgress').classList.add('hidden'); }, 2000); }
+        else { document.getElementById('fotoUploadStatus').textContent = 'Gagal: ' + res.message; showToast('Gagal upload foto', 'error'); }
+      })
+      .withFailureHandler(function() { document.getElementById('fotoUploadStatus').textContent = 'Gagal upload'; showToast('Error upload foto', 'error'); })
+      .uploadFileJurnal(base64, fileName, mimeType, currentUser.nik, currentUser.token);
+  }
+
+  function clearFoto() { jurnalFotoUrl = ''; jurnalFotoLat = ''; jurnalFotoLng = ''; jurnalThumbnailUrl = ''; document.getElementById('fotoInput').value = ''; document.getElementById('fotoPreviewContainer').innerHTML = '<div class="upload-icon">&#128248;</div><div class="upload-text">Ketuk untuk ambil foto atau pilih dari galeri</div>'; document.getElementById('fotoUploadArea').classList.remove('has-file'); document.getElementById('fotoGeoTag').classList.add('hidden'); document.getElementById('fotoUploadProgress').classList.add('hidden'); }
+
+  function handleDokSelect(event) {
+    var file = event.target.files[0]; if (!file) return;
+    if (file.size > 25*1024*1024) { showToast('Ukuran dokumen maksimal 25MB', 'error'); return; }
+    var ext = file.name.split('.').pop().toLowerCase();
+    var icons = { pdf:'&#128213;', doc:'&#128216;', docx:'&#128216;', xls:'&#128215;', xlsx:'&#128215;', ppt:'&#128217;', pptx:'&#128217;' };
+    document.getElementById('dokPreviewContainer').innerHTML = '<div class="file-info"><span>' + (icons[ext]||'&#128196;') + ' ' + escapeHtml(file.name) + ' (' + (file.size/1024).toFixed(0) + ' KB)</span><span class="remove-btn" onclick="clearDok()">x</span></div>';
+    document.getElementById('dokUploadArea').classList.add('has-file');
+    var reader = new FileReader();
+    reader.onload = function(e) { uploadDok(e.target.result.split(',')[1], file.name, file.type); };
+    reader.readAsDataURL(file);
+  }
+
+  function uploadDok(base64, fileName, mimeType) {
+    document.getElementById('dokUploadProgress').classList.remove('hidden');
+    document.getElementById('dokProgressBar').style.width = '30%';
+    document.getElementById('dokUploadStatus').textContent = 'Mengupload dokumen...';
+    google.script.run
+      .withSuccessHandler(function(res) {
+        document.getElementById('dokProgressBar').style.width = '100%';
+        if (checkSessionExpired(res)) return;
+        if (res.success) { jurnalDokUrl = res.url; jurnalDokName = res.fileName; document.getElementById('dokUploadStatus').textContent = 'Dokumen berhasil diupload!'; setTimeout(function() { document.getElementById('dokUploadProgress').classList.add('hidden'); }, 2000); }
+        else { document.getElementById('dokUploadStatus').textContent = 'Gagal: ' + res.message; }
+      })
+      .withFailureHandler(function() { document.getElementById('dokUploadStatus').textContent = 'Gagal upload'; })
+      .uploadFileJurnal(base64, fileName, mimeType, currentUser.nik, currentUser.token);
+  }
+
+  function clearDok() { jurnalDokUrl = ''; jurnalDokName = ''; document.getElementById('dokInput').value = ''; document.getElementById('dokPreviewContainer').innerHTML = '<div class="upload-icon">&#128196;</div><div class="upload-text">Ketuk untuk pilih dokumen (PDF, Word, Excel)</div>'; document.getElementById('dokUploadArea').classList.remove('has-file'); document.getElementById('dokUploadProgress').classList.add('hidden'); }
+
+  function handleSubmitJurnal() {
+    if (isProcessing) return;
+    var kategori = document.getElementById('jurnalKategori').value, kegiatan = document.getElementById('jurnalKegiatan').value.trim(), deskripsi = document.getElementById('jurnalDeskripsi').value.trim();
+    if (!kategori) { showToast('Pilih kategori keluaran', 'error'); return; }
+    if (!kegiatan) { showToast('Isi nama kegiatan', 'error'); return; }
+    if (!deskripsi) { showToast('Isi deskripsi kegiatan', 'error'); return; }
+    isProcessing = true; setLoading('btnSubmitJurnal', true, 'Menyimpan...');
+    google.script.run
+      .withSuccessHandler(function(res) { isProcessing = false; setLoading('btnSubmitJurnal', false); if (checkSessionExpired(res)) return; if (res.success) { showToast(res.message, 'success'); resetFormJurnal(); loadJurnalRiwayat(); } else showToast(res.message, 'error'); })
+      .withFailureHandler(function() { isProcessing = false; setLoading('btnSubmitJurnal', false); showToast('Gagal menyimpan jurnal', 'error'); })
+      .submitJurnal({ nik: currentUser.nik, token: currentUser.token, kegiatan: kegiatan, kategori: kategori, deskripsi: deskripsi, fotoUrl: jurnalFotoUrl, fotoLat: jurnalFotoLat, fotoLng: jurnalFotoLng, dokumenUrl: jurnalDokUrl, namaFile: jurnalDokName, thumbnailUrl: jurnalThumbnailUrl });
+  }
+
+  function resetFormJurnal() { document.getElementById('jurnalKategori').value = ''; document.getElementById('jurnalKegiatan').value = ''; document.getElementById('jurnalDeskripsi').value = ''; clearFoto(); clearDok(); }
+
+  function loadJurnalRiwayat() {
+    if (!currentUser) return;
+    google.script.run
+      .withSuccessHandler(function(res) { if (checkSessionExpired(res)) return; renderJurnalRiwayat(res.data); })
+      .withFailureHandler(function() { document.getElementById('jurnalRiwayatList').innerHTML = '<p class="text-sm text-center">Gagal memuat riwayat.</p>'; })
+      .getJurnalPJLP(currentUser.nik, currentUser.token, 10);
+  }
+
+  function renderJurnalRiwayat(data) {
+    var container = document.getElementById('jurnalRiwayatList');
+    if (!data || data.length === 0) { container.innerHTML = '<p class="text-sm text-center">Belum ada jurnal. Mulai catat kegiatan Anda!</p>'; return; }
+    var html = '';
+    for (var i = 0; i < data.length; i++) {
+      var j = data[i];
+      var badgeCls = j.statusVerifikasi === 'Terverifikasi' ? 'badge-terverifikasi' : j.statusVerifikasi === 'Ditolak' ? 'badge-ditolak' : 'badge-belum';
+      html += '<div class="jurnal-item"><div class="jurnal-item-header"><span class="jurnal-waktu">' + escapeHtml(j.tanggal) + ' - ' + escapeHtml(j.waktu) + '</span><span class="badge-verif ' + badgeCls + '">' + escapeHtml(j.statusVerifikasi) + '</span></div>';
+      html += '<div class="jurnal-kategori">' + escapeHtml(j.kategori) + '</div>';
+      html += '<div class="jurnal-kegiatan">' + escapeHtml(j.kegiatan) + '</div>';
+      html += '<div class="jurnal-desc">' + escapeHtml(j.deskripsi) + '</div>';
+      html += '<div class="jurnal-attachments">';
+      if (j.fotoUrl) {
+        var thumbSrc = j.thumbnailUrl || j.fotoUrl;
+        html += '<a href="' + escapeHtml(j.fotoUrl) + '" target="_blank"><img class="jurnal-thumb" src="' + escapeHtml(thumbSrc) + '" onerror="this.style.display=\'none\'"></a>';
+        if (j.fotoLokasiValid) { html += '<span class="geo-tag ' + (j.fotoLokasiValid === 'Ya' ? 'geo-valid' : 'geo-invalid') + '">&#128205; ' + (j.fotoLokasiValid === 'Ya' ? 'GPS Valid' : 'Luar Area') + '</span>'; }
+      }
+      if (j.dokumenUrl) { html += '<a class="jurnal-file-link" href="' + escapeHtml(j.dokumenUrl) + '" target="_blank">&#128196; ' + escapeHtml(j.namaFile || 'Dokumen') + '</a>'; }
+      html += '</div>';
+      if (j.catatanAdmin) { html += '<div style="margin-top:6px;padding:6px 10px;background:#fef9c3;border-radius:6px;font-size:12px;color:#854d0e;">Admin: ' + escapeHtml(j.catatanAdmin) + '</div>'; }
+      html += '</div>';
+    }
+    container.innerHTML = html;
+  }
+
+  // ==================== AUTO LOGIN dengan VALIDASI TOKEN ====================
+  window.addEventListener('load', function() {
+    var session = localStorage.getItem('pjlp_session');
+    if (!session) return;
+
+    try {
+      var parsed = JSON.parse(session);
+      document.getElementById('loadingOverlay').classList.remove('hidden');
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          document.getElementById('loadingOverlay').classList.add('hidden');
+          if (res.valid) {
+            currentUser = parsed;
+            showMainPage();
+          } else {
+            localStorage.removeItem('pjlp_session');
+            showToast('Sesi sebelumnya berakhir, silakan login kembali.', 'warning');
+          }
+        })
+        .withFailureHandler(function() {
+          document.getElementById('loadingOverlay').classList.add('hidden');
+          localStorage.removeItem('pjlp_session');
+        })
+        .validateToken(parsed.nik, parsed.token);
+    } catch (e) {
+      localStorage.removeItem('pjlp_session');
+    }
+  });
+</script>
+</body>
+</html>
